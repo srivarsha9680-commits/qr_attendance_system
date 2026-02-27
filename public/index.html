@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendance Management Login</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        :root {
+            --blue: #2f6df6;
+            --dark-blue: #1e3a8a;
+            --pink: #f26b6b;
+            --green: #38c172;
+            --border: #e5e7eb;
+            --text-dark: #090c10;
+            --text-light: #070809;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #ffffff;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            gap: 20px;
+        }
+
+        .left {
+            width: 52%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .left img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .right {
+            width: 48%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            width: 360px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            width: 36px;
+            height: 36px;
+            margin-right: 10px;
+        }
+
+        .logo span {
+            font-weight: 700;
+            color: var(--dark-blue);
+        }
+
+        h2 {
+            color: var(--text-dark);
+        }
+
+        h2 span {
+            color: var(--blue);
+        }
+
+        p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .forgot {
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        .forgot a {
+            color: var(--pink);
+            text-decoration: underline;
+            font-size: 13px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--green);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .signup {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .signup a {
+            color: var(--blue);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- LEFT IMAGE -->
+        <div class="left">
+            <img src="https://img.freepik.com/premium-vector/confirmed-attendance-concept-illustration_114360-7495.jpg"
+                alt="Attendance Illustration">
+        </div>
+
+        <!-- RIGHT LOGIN -->
+        <div class="right">
+            <div class="login-box">
+
+                <div class="logo">
+                    <img src="https://static.vecteezy.com/system/resources/previews/068/208/277/non_2x/calendar-with-clock-and-check-mark-calendar-flat-icon-illustration-tick-mark-deadline-highlight-date-event-calendar-reminder-business-meeting-schedule-appointment-done-agenda-planner-vector.jpg"
+                        alt="Logo">
+                    <span>ATTENDANCE MANAGEMENT</span>
+                </div>
+
+                <h2>Login to <span>Attendance Management</span></h2>
+                <p>Login with your registered instructor credentials</p>
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm">
+                    <input type="email" id="email" placeholder="Email Address" required>
+                    <input type="password" id="password" placeholder="Password" required>
+
+                    <div class="forgot">
+                        <a href="forgot.html">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit">Login</button>
+
+                    <div class="signup">
+                        Not a member? <a href="register.html">Create Account</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const response = await fetch("/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+
+                let data = {};
+                try {
+                    const contentType = response.headers.get("content-type");
+                    if (contentType && contentType.includes("application/json")) {
+                        data = await response.json();
+                    }
+                } catch (jsonError) {
+                    console.log("Response is not JSON", jsonError);
+                }
+
+                if (response.ok) {
+                    localStorage.setItem("userId", data.userId || "user");
+                    localStorage.setItem("userRole", data.role || "teacher");
+                    alert("Login successful!");
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert(data.message || "Login failed");
+                }
+            } catch (err) {
+                alert("Error during login: " + err.message);
+            }
+        });
+    </script>
+</body>
+
+</html>

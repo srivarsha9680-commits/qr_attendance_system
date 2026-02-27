@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reset Password</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px;
+            background: #ffffff;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #070606;
+            font-size: 28px;
+        }
+
+        label {
+            font-size: 16px;
+            color: #070606;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .row input {
+            flex: 1;
+            margin-bottom: 20px;
+        }
+
+        button {
+            width: 200px;
+            display: block;
+            margin: 20px auto;
+            padding: 12px;
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #e6ffed;
+            color: #2e7d32;
+            padding: 12px 40px 12px 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification .close {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Reset Password</h2>
+    <label>Enter your access token and new password</label>
+
+    <form id="resetForm">
+        <input type="text" id="accessToken" placeholder="Access Token" required>
+
+        <div class="row">
+            <input type="password" id="newPassword" placeholder="New Password" required>
+            <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+        </div>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <!-- Notification box -->
+    <div id="notification" class="notification hidden">
+        Password reset successfully!
+        <span class="close" onclick="hideNotification()">✖</span>
+    </div>
+
+    <script>
+        function showNotification() {
+            document.getElementById('notification').classList.remove('hidden');
+        }
+
+        function hideNotification() {
+            document.getElementById('notification').classList.add('hidden');
+        }
+
+        document.getElementById("resetForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const accessToken = document.getElementById("accessToken").value;
+            const newPassword = document.getElementById("newPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            if (newPassword !== confirmPassword) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            try {
+                const response = await fetch("/auth/reset-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token: accessToken, password: newPassword })
+                });
+
+                let data = {};
+                try {
+                    const contentType = response.headers.get("content-type");
+                    if (contentType && contentType.includes("application/json")) {
+                        data = await response.json();
+                    }
+                } catch (jsonError) {
+                    console.log("Response is not JSON", jsonError);
+                }
+
+                if (response.ok) {
+                    showNotification();
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 2000);
+                } else {
+                    alert(data.message || "Error resetting password");
+                }
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
+    </script>
+
+</body>
+
+</html>

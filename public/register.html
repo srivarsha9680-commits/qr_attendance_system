@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Create Account | Attendance Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        :root {
+            --blue: #2f6df6;
+            --dark-blue: #1e3a8a;
+            --pink: #f26b6b;
+            --green: #3cb371;
+            --border: #e5e7eb;
+            --text: #05070a;
+            --muted: #060607;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #fff;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            gap: 20px;
+        }
+
+        .left {
+            width: 52%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .left img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .right {
+            width: 48%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            width: 420px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            width: 36px;
+            height: 36px;
+            margin-right: 10px;
+        }
+
+        .logo span {
+            font-weight: 700;
+            color: var(--dark-blue);
+        }
+
+        h2 {
+            color: var(--text);
+            margin: 10px 0;
+        }
+
+        h2 span {
+            color: var(--blue);
+        }
+
+        p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .full {
+            grid-column: 1 / 3;
+        }
+
+        .mobile-field {
+            grid-column: 1 / 3;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flag-box {
+            width: 28px;
+            height: 20px;
+            background-size: cover;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .mobile-field select,
+        .mobile-field input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .mobile-field select {
+            width: 90px;
+            background: #fff;
+        }
+
+        .mobile-field input {
+            flex: 1;
+        }
+
+        .checkbox {
+            margin: 12px 0;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: var(--green);
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .links {
+            margin-top: 18px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .links a {
+            color: var(--blue);
+            text-decoration: underline;
+            cursor: pointer;
+            margin: 0 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- LEFT IMAGE -->
+        <div class="left">
+            <img src="https://img.freepik.com/premium-vector/confirmed-attendance-concept-illustration_114360-7495.jpg"
+                alt="Attendance Illustration">
+        </div>
+
+        <!-- RIGHT FORM -->
+        <div class="right">
+            <div class="login-box">
+
+                <div class="logo">
+                    <img src="https://static.vecteezy.com/system/resources/previews/068/208/277/non_2x/calendar-with-clock-and-check-mark-calendar-flat-icon-illustration-tick-mark-deadline-highlight-date-event-calendar-reminder-business-meeting-schedule-appointment-done-agenda-planner-vector.jpg"
+                        alt="Logo">
+                    <span>ATTENDANCE MANAGEMENT</span>
+                </div>
+
+                <h2>Create Account <span>Attendance Management</span></h2>
+                <p>Enter details to register as instructor</p>
+
+                <form id="signupForm">
+                    <div class="form-grid">
+                        <input type="text" id="firstName" placeholder="First Name" required>
+                        <input type="text" id="lastName" placeholder="Last Name" required>
+                        <input type="email" id="email" placeholder="Email" class="full" required>
+
+                        <!-- Mobile number with country code -->
+                        <div class="mobile-field">
+                            <div class="flag-box" id="flagBox"></div>
+                            <select id="countryCode">
+                                <option value="+91" data-flag="https://flagcdn.com/w20/in.png">+91</option>
+                                <option value="+1" data-flag="https://flagcdn.com/w20/us.png">+1</option>
+                                <option value="+44" data-flag="https://flagcdn.com/w20/gb.png">+44</option>
+                            </select>
+                            <input type="text" id="mobile" placeholder="Mobile Number">
+                        </div>
+
+                        <!-- Passwords side by side -->
+                        <input type="password" id="password" placeholder="Password" required>
+                        <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                    </div>
+
+                    <div class="checkbox">
+                        <input type="checkbox" id="referred"> Check if referred by someone
+                    </div>
+
+                    <button type="submit">Submit</button>
+                </form>
+
+                <div class="links">
+                    Already have an account? <a href="index.html">Login</a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const countryCode = document.getElementById("countryCode");
+        const flagBox = document.getElementById("flagBox");
+
+        // Set initial flag
+        flagBox.style.backgroundImage = `url(${countryCode.options[countryCode.selectedIndex].dataset.flag})`;
+
+        // Change flag when selection changes
+        countryCode.addEventListener("change", function () {
+            const flagUrl = this.options[this.selectedIndex].dataset.flag;
+            flagBox.style.backgroundImage = `url(${flagUrl})`;
+        });
+
+        // Handle signup form submission
+        document.getElementById("signupForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const firstName = document.getElementById("firstName").value.trim();
+            const lastName = document.getElementById("lastName").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            // Validate inputs
+            if (!firstName || !lastName) {
+                alert("Please enter your first and last name");
+                return;
+            }
+
+            if (!email) {
+                alert("Please enter a valid email");
+                return;
+            }
+
+            if (password.length < 6) {
+                alert("Password must be at least 6 characters");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            const sendData = {
+                name: `${firstName} ${lastName}`,
+                email: email,
+                password: password,
+                role: "teacher"
+            };
+
+            console.log("Sending signup data:", sendData);
+
+            try {
+                const response = await fetch("/auth/signup", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(sendData)
+                });
+
+                console.log("Response status:", response.status);
+                console.log("Response headers:", response.headers.get("content-type"));
+
+                let data = {};
+                try {
+                    const contentType = response.headers.get("content-type");
+                    if (contentType && contentType.includes("application/json")) {
+                        data = await response.json();
+                    }
+                } catch (jsonError) {
+                    console.log("Response is not JSON", jsonError);
+                }
+
+                console.log("Response data:", data);
+
+                if (response.ok) {
+                    alert("Account created successfully! Please login.");
+                    window.location.href = "index.html";
+                } else {
+                    alert(data.message || `Signup failed (Status: ${response.status})`);
+                }
+            } catch (err) {
+                console.error("Error during signup:", err);
+                alert("Error during signup: " + err.message);
+            }
+        });
+    </script>
+
+</body>
+
+</html>
