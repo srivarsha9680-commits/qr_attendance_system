@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Scanner - Attendance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2f6df6;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #f26b6b 0%, #e55555 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #e55555 0%, #f26b6b 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .container {
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2f6df6;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #4b5563 0%, #6b7280 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .scanner-section {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .camera-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .marked-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .class-selector {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .class-selector label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .class-selector select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            min-width: 200px;
+        }
+
+        #qrCanvas {
+            border: 2px solid #2f6df6;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            background: #000;
+            display: block;
+        }
+
+        #camera {
+            border: 2px solid #2f6df6;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            background: #000;
+            display: none;
+        }
+
+        .scanner-info {
+            background: #f0f4ff;
+            border-left: 4px solid #2f6df6;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .scanner-controls {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .start-btn,
+        .stop-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .start-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #45a049;
+        }
+
+        .start-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .stop-btn {
+            background: #f26b6b;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: #e55555;
+        }
+
+        .stop-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .scanned-data {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .scanned-data.show {
+            display: block;
+        }
+
+        .scanned-data.success {
+            border-left: 4px solid #4CAF50;
+            background: #f0fff0;
+        }
+
+        .scanned-data.error {
+            border-left: 4px solid #f26b6b;
+            background: #fff0f0;
+        }
+
+        .student-id-input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: border-color 0.3s ease;
+        }
+
+        .student-id-input.error {
+            border-color: #f26b6b;
+            box-shadow: 0 0 0 2px rgba(242, 107, 107, 0.2);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .marked-list {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .marked-list-title {
+            background: #f5f5f5;
+            padding: 15px;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .marked-student {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .marked-student:last-child {
+            border-bottom: none;
+        }
+
+        .marked-student.present {
+            background: #f0fff0;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .student-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .student-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-present {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .badge-time {
+            font-size: 12px;
+            color: #888;
+            margin-left: 10px;
+        }
+
+        .empty-message {
+            padding: 30px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .camera-permission-error {
+            background: #fff0f0;
+            border: 2px solid #f26b6b;
+            padding: 20px;
+            border-radius: 6px;
+            color: #d32f2f;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .camera-loading {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 6px;
+            color: #856404;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .camera-loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ffc107;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .scanner-section {
+                flex-direction: column;
+            }
+
+            #camera,
+            #qrCanvas {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="nav-left">
+            <div class="logo">📱 QR Attendance Scanner</div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <button class="back-btn" onclick="location.href='dashboard.html'">← Back to Dashboard</button>
+
+        <h1 class="page-title">QR Code Scanner</h1>
+
+        <!-- Class Selector -->
+        <div class="class-selector">
+            <label>Select Class:</label>
+            <select id="classSelect" onchange="updateClassName()">
+                <option value="">Loading classes...</option>
+            </select>
+        </div>
+
+        <!-- Scanner Section -->
+        <div class="scanner-section">
+            <!-- Camera Section -->
+            <div class="camera-section">
+                <h3>📷 Scan QR Code</h3>
+
+                <div class="scanner-info">
+                    ✓ Allow camera access when prompted
+                    <br>✓ Point at student QR code
+                    <br>✓ Attendance marks automatically
+                </div>
+
+                <div class="camera-permission-error" id="cameraError">
+                    ⚠️ Camera access denied. Please check permissions or use manual input below.
+                </div>
+
+                <div class="camera-loading" id="cameraLoading" style="display: none;">
+                    📷 Initializing camera...
+                </div>
+
+                <div class="scanner-controls">
+                    <button class="start-btn" id="startBtn" onclick="startScanning()">🎥 Start Camera</button>
+                    <button class="stop-btn" id="stopBtn" onclick="stopScanning()" disabled>⏹ Stop Camera</button>
+                </div>
+
+                <video id="camera" playsinline autoplay muted></video>
+                <canvas id="qrCanvas" style="display:none;"></canvas>
+
+                <div class="scanned-data" id="scannedData">
+                    <div id="scannedMessage"></div>
+                </div>
+
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+
+                <h3>📝 Manual Entry</h3>
+                <p style="color: #666; font-size: 14px;">Enter student ID if QR scan fails</p>
+                <input type="text" id="manualStudentId" class="student-id-input"
+                    placeholder="Enter Student ID (e.g., STU1234567890)"
+                    onkeypress="if(event.key === 'Enter') markStudentManual()">
+                <button class="start-btn" style="width: 100%;" onclick="markStudentManual()">Mark Attendance</button>
+            </div>
+
+            <!-- Marked Students Section -->
+            <div class="marked-section">
+                <div class="marked-list">
+                    <div class="marked-list-title">
+                        ✅ Marked Students (<span id="markedCount">0</span>)
+                    </div>
+                    <div id="markedStudentsList">
+                        <div class="empty-message">No students marked yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        const userId = localStorage.getItem("userId");
+        if (!userId) {
+            window.location.href = "index.html";
+        }
+
+        let scanning = false;
+        let currentClass = "Class-2026";
+        let markedStudents = [];
+        let animationId = null;
+
+        // Load classes on page load
+        loadClasses();
+
+        async function loadClasses() {
+            try {
+                const response = await fetch("/class");
+                const classes = await response.json();
+
+                const select = document.getElementById("classSelect");
+                select.innerHTML = "";
+
+                if (classes.length === 0) {
+                    select.innerHTML = '<option value="">No classes available</option>';
+                    return;
+                }
+
+                classes.forEach(cls => {
+                    const option = document.createElement("option");
+                    option.value = cls.name;
+                    option.textContent = `${cls.name} (${cls.code})`;
+                    select.appendChild(option);
+                });
+
+                // Set first class as default
+                if (classes.length > 0) {
+                    select.value = classes[0].name;
+                    currentClass = classes[0].name;
+                }
+            } catch (err) {
+                console.error("Error loading classes:", err);
+            }
+        }
+
+        function updateClassName() {
+            currentClass = document.getElementById("classSelect").value;
+            console.log("Class changed to:", currentClass);
+        }
+
+        async function startScanning() {
+            try {
+                // Show loading message
+                document.getElementById("cameraError").style.display = "none";
+                document.getElementById("cameraLoading").style.display = "block";
+
+                // Try different camera constraints
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: "environment" }
+                    });
+                } catch (envError) {
+                    console.log("Environment camera not available, trying user camera:", envError);
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: "user" }
+                        });
+                    } catch (userError) {
+                        console.log("User camera not available, trying any camera:", userError);
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: true
+                        });
+                    }
+                }
+
+                const video = document.getElementById("camera");
+                video.srcObject = stream;
+                video.style.display = "block";
+
+                // Wait for video to load metadata
+                await new Promise((resolve, reject) => {
+                    video.onloadedmetadata = () => {
+                        resolve();
+                    };
+                    video.onerror = () => {
+                        reject(new Error("Video failed to load"));
+                    };
+                    // Timeout after 10 seconds
+                    setTimeout(() => reject(new Error("Video load timeout")), 10000);
+                });
+
+                // Start playing the video
+                await video.play();
+
+                document.getElementById("cameraLoading").style.display = "none";
+                document.getElementById("startBtn").disabled = true;
+                document.getElementById("stopBtn").disabled = false;
+
+                scanning = true;
+                scanQRCode();
+            } catch (err) {
+                console.error("Camera error:", err);
+                document.getElementById("cameraLoading").style.display = "none";
+                document.getElementById("cameraError").style.display = "block";
+
+                let errorMessage = "⚠️ Camera access failed. ";
+                if (err.name === "NotAllowedError") {
+                    errorMessage += "Please allow camera access in your browser settings.";
+                } else if (err.name === "NotFoundError") {
+                    errorMessage += "No camera found on this device.";
+                } else if (err.name === "NotReadableError") {
+                    errorMessage += "Camera is already in use by another application.";
+                } else {
+                    errorMessage += err.message;
+                }
+
+                document.getElementById("cameraError").innerHTML = errorMessage +
+                    '<br><br><strong>Troubleshooting:</strong><br>' +
+                    '• Refresh the page and try again<br>' +
+                    '• Check browser camera permissions<br>' +
+                    '• Close other apps using the camera<br>' +
+                    '• Try a different browser (Chrome recommended)';
+            }
+        }
+
+        function stopScanning() {
+            scanning = false;
+            const video = document.getElementById("camera");
+            const stream = video.srcObject;
+            const tracks = stream?.getTracks();
+            tracks?.forEach(track => track.stop());
+
+            video.style.display = "none";
+            document.getElementById("startBtn").disabled = false;
+            document.getElementById("stopBtn").disabled = true;
+
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+        }
+
+        function scanQRCode() {
+            const video = document.getElementById("camera");
+            const canvas = document.getElementById("qrCanvas");
+            const context = canvas.getContext("2d");
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            if (canvas.width === 0 || canvas.height === 0) {
+                if (scanning) {
+                    animationId = requestAnimationFrame(scanQRCode);
+                }
+                return;
+            }
+
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+            if (code) {
+                console.log("QR Code detected:", code.data);
+                handleQRCode(code.data);
+            }
+
+            if (scanning) {
+                animationId = requestAnimationFrame(scanQRCode);
+            }
+        }
+
+        async function handleQRCode(studentId) {
+            if (markedStudents.find(s => s.studentId === studentId)) {
+                showMessage("⚠️ Student already marked today!", "error");
+                return;
+            }
+
+            try {
+                const response = await fetch("/student", {
+                    method: "GET"
+                });
+
+                const students = await response.json();
+                const student = students.find(s => s.studentId === studentId);
+
+                if (!student) {
+                    showMessage("❌ Student ID not found: " + studentId, "error");
+                    return;
+                }
+
+                // Mark attendance
+                await markAttendance(studentId, student.name);
+                showMessage("✅ " + student.name + " marked present!", "success");
+            } catch (err) {
+                showMessage("Error: " + err.message, "error");
+            }
+        }
+
+        async function markStudentManual() {
+            const input = document.getElementById("manualStudentId");
+            const studentId = input.value.trim();
+
+            if (!studentId) {
+                input.classList.add("error");
+                input.focus();
+                setTimeout(() => {
+                    input.classList.remove("error");
+                }, 2000);
+                return;
+            }
+
+            input.value = "";
+            await handleQRCode(studentId);
+        }
+
+        async function markAttendance(studentId, studentName) {
+            try {
+                const response = await fetch("/attendance/mark", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        studentId: studentId,
+                        className: currentClass,
+                        status: "Present"
+                    })
+                });
+
+                if (response.ok) {
+                    const timestamp = new Date().toLocaleTimeString();
+                    markedStudents.push({
+                        studentId: studentId,
+                        name: studentName,
+                        time: timestamp
+                    });
+
+                    updateMarkedList();
+                } else {
+                    const data = await response.json();
+                    showMessage("⚠️ " + data.message, "error");
+                }
+            } catch (err) {
+                showMessage("Error marking attendance: " + err.message, "error");
+            }
+        }
+
+        function updateMarkedList() {
+            const container = document.getElementById("markedStudentsList");
+            const count = document.getElementById("markedCount");
+
+            count.textContent = markedStudents.length;
+
+            if (markedStudents.length === 0) {
+                container.innerHTML = '<div class="empty-message">No students marked yet</div>';
+                return;
+            }
+
+            let html = "";
+            markedStudents.forEach(student => {
+                html += `
+                    <div class="marked-student present">
+                        <div>
+                            <div class="student-name">${student.name}</div>
+                            <small style="color: #666;">ID: ${student.studentId}</small>
+                            <span class="badge-time">${student.time}</span>
+                        </div>
+                        <span class="student-badge badge-present">✓ Present</span>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function showMessage(message, type) {
+            const element = document.getElementById("scannedData");
+            const messageElement = document.getElementById("scannedMessage");
+
+            messageElement.textContent = message;
+            element.className = "scanned-data show " + type;
+
+            setTimeout(() => {
+                element.classList.remove("show");
+            }, 3000);
+        }
+
+        function logout() {
+            stopScanning();
+            localStorage.removeItem("userId");
+            localStorage.removeItem("userRole");
+            window.location.href = "index.html";
+        }
+    </script>
+
+</body>
+
+</html>

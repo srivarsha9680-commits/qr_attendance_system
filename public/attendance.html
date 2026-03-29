@@ -80,6 +80,26 @@
             text-decoration: underline;
         }
 
+        .back-btn {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #4b5563 0%, #6b7280 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -119,19 +139,23 @@
         .btn-absent {
             padding: 8px 15px;
             border: none;
-            border-radius: 4px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 14px;
             font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .btn-present {
-            background: #4CAF50;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
             color: white;
         }
 
         .btn-present:hover {
-            background: #45a049;
+            background: linear-gradient(135deg, #45a049 0%, #4CAF50 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
         }
 
         .btn-present.selected {
@@ -140,12 +164,14 @@
         }
 
         .btn-absent {
-            background: #f26b6b;
+            background: linear-gradient(135deg, #f26b6b 0%, #e55555 100%);
             color: white;
         }
 
         .btn-absent:hover {
-            background: #e55555;
+            background: linear-gradient(135deg, #e55555 0%, #f26b6b 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
         }
 
         .btn-absent.selected {
@@ -154,19 +180,23 @@
         }
 
         .save-btn {
-            background: #2f6df6;
+            background: linear-gradient(135deg, #2f6df6 0%, #1e3a8a 100%);
             color: white;
             padding: 12px 30px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
             font-weight: 500;
             margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .save-btn:hover {
-            background: #1e3a8a;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2f6df6 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
         }
 
         .date-picker {
@@ -200,11 +230,12 @@
 
     <!-- Main Content -->
     <div class="container">
-        <a href="students.html" class="back-link">← Back to Students</a>
+        <button class="back-btn" onclick="location.href='students.html'">← Back to Students</button>
 
         <div class="page-header">
             <h1 class="page-title">Mark Attendance</h1>
         </div>
+        <div id="error-message" style="color: red; display: none; margin-bottom: 20px;"></div>
 
         <div class="date-picker">
             <label>Date:</label>
@@ -306,7 +337,9 @@
             e.preventDefault();
 
             if (Object.keys(attendance).length === 0) {
-                alert("Please mark attendance for at least one student");
+                const errorMsg = document.getElementById("error-message");
+                errorMsg.textContent = "❌ Please mark attendance for at least one student";
+                errorMsg.style.display = "block";
                 return;
             }
 
@@ -332,13 +365,16 @@
                 }
 
                 if (response.ok) {
-                    alert("✅ Attendance saved successfully!");
                     window.location.href = "attendance-summary.html";
                 } else {
-                    alert(data.message || "Error saving attendance");
+                    const errorMsg = document.getElementById("error-message");
+                    errorMsg.textContent = "❌ " + (data.message || "Error saving attendance");
+                    errorMsg.style.display = "block";
                 }
             } catch (err) {
-                alert("Error: " + err.message);
+                const errorMsg = document.getElementById("error-message");
+                errorMsg.textContent = "❌ Error: " + err.message;
+                errorMsg.style.display = "block";
             }
         });
 

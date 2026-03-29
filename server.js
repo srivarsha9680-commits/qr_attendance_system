@@ -1,12 +1,23 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const cors = require("cors");
+const db = require("./db"); // In-memory database
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static("public"));
+
+// Add demo user on startup
+db.createUser({
+  name: "Mr. John Teacher",
+  email: "teacher@example.com",
+  password: "password123",
+  role: "teacher"
+});
+
+console.log("✅ In-Memory Database Initialized");
+console.log("✅ Demo User Created (teacher@example.com)");
 
 app.get("/", (req, res) => {
   res.sendFile(__dirname + "/public/index.html");
@@ -16,22 +27,10 @@ app.get("/", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.json({
     status: "Server is running",
-    mongooseConnected: mongoose.connection.readyState === 1,
+    database: "In-Memory (Local)",
     timestamp: new Date()
   });
 });
-
-mongoose.connect("mongodb+srv://srivarsha9680_db_user:78RuAHp7oQ0Yvxtx@cluster0.lucwa7g.mongodb.net/qr_attendance", {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
-  .then(() => {
-    console.log("✅ MongoDB Atlas Connected");
-  })
-  .catch(err => {
-    console.error("❌ MongoDB Connection Error:", err.message);
-    console.log("⚠️  Server will still run, but database operations will fail");
-  });
 
 // Load routes
 console.log("📌 Loading routes...");

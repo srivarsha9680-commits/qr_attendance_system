@@ -100,6 +100,29 @@
             border-radius: 8px;
             border: 1px solid var(--border);
             font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input.error {
+            border-color: #f26b6b;
+            box-shadow: 0 0 0 2px rgba(242, 107, 107, 0.2);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
         }
 
         .full {
@@ -255,22 +278,42 @@
 
             // Validate inputs
             if (!firstName || !lastName) {
-                alert("Please enter your first and last name");
+                document.getElementById("firstName").classList.add("error");
+                document.getElementById("lastName").classList.add("error");
+                document.getElementById("firstName").focus();
+                setTimeout(() => {
+                    document.getElementById("firstName").classList.remove("error");
+                    document.getElementById("lastName").classList.remove("error");
+                }, 2000);
                 return;
             }
 
             if (!email) {
-                alert("Please enter a valid email");
+                document.getElementById("email").classList.add("error");
+                document.getElementById("email").focus();
+                setTimeout(() => {
+                    document.getElementById("email").classList.remove("error");
+                }, 2000);
                 return;
             }
 
             if (password.length < 6) {
-                alert("Password must be at least 6 characters");
+                document.getElementById("password").classList.add("error");
+                document.getElementById("password").focus();
+                setTimeout(() => {
+                    document.getElementById("password").classList.remove("error");
+                }, 2000);
                 return;
             }
 
             if (password !== confirmPassword) {
-                alert("Passwords do not match!");
+                document.getElementById("password").classList.add("error");
+                document.getElementById("confirmPassword").classList.add("error");
+                document.getElementById("confirmPassword").focus();
+                setTimeout(() => {
+                    document.getElementById("password").classList.remove("error");
+                    document.getElementById("confirmPassword").classList.remove("error");
+                }, 2000);
                 return;
             }
 
@@ -306,7 +349,6 @@
                 console.log("Response data:", data);
 
                 if (response.ok) {
-                    alert("Account created successfully! Please login.");
                     window.location.href = "index.html";
                 } else {
                     alert(data.message || `Signup failed (Status: ${response.status})`);

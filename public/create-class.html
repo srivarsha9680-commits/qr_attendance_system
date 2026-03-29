@@ -67,35 +67,43 @@
         }
 
         .submit-btn {
-            background: #4CAF50;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
             color: white;
             padding: 12px 30px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
             font-weight: 500;
             flex: 1;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .submit-btn:hover {
-            background: #45a049;
+            background: linear-gradient(135deg, #45a049 0%, #4CAF50 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
         }
 
         .cancel-btn {
-            background: #888;
+            background: linear-gradient(135deg, #888 0%, #666 100%);
             color: white;
             padding: 12px 30px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
             font-weight: 500;
             flex: 1;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .cancel-btn:hover {
-            background: #666;
+            background: linear-gradient(135deg, #666 0%, #888 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
         }
 
         .back-link {
@@ -109,14 +117,35 @@
         .back-link:hover {
             text-decoration: underline;
         }
+
+        .back-btn {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #4b5563 0%, #6b7280 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
     </style>
 </head>
 
 <body>
 
     <div class="container">
-        <a href="dashboard.html" class="back-link">← Back to Classes</a>
+        <button class="back-btn" onclick="location.href='dashboard.html'">← Back to Classes</button>
         <h2>Create New Class</h2>
+        <div id="error-message" style="color: red; display: none; margin-bottom: 20px;"></div>
 
         <form id="createClassForm">
             <div class="form-group">
@@ -186,7 +215,7 @@
             };
 
             try {
-                const response = await fetch("/class/create", {
+                const response = await fetch("/class", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(classData)
@@ -203,18 +232,16 @@
                 }
 
                 if (response.ok) {
-                    alert("✅ Class added successfully!");
-                    const addAnother = confirm("Do you want to add another class?");
-                    if (addAnother) {
-                        document.getElementById("createClassForm").reset();
-                    } else {
-                        window.location.href = "dashboard.html";
-                    }
+                    window.location.href = "dashboard.html";
                 } else {
-                    alert(data.message || "Error creating class");
+                    const errorMsg = document.getElementById("error-message");
+                    errorMsg.textContent = "❌ " + (data.message || "Error creating class");
+                    errorMsg.style.display = "block";
                 }
             } catch (err) {
-                alert("Error: " + err.message);
+                const errorMsg = document.getElementById("error-message");
+                errorMsg.textContent = "❌ Error: " + err.message;
+                errorMsg.style.display = "block";
             }
         });
     </script>

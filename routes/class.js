@@ -1,11 +1,11 @@
 const express = require("express");
 const router = express.Router();
-const Class = require("../models/class");
+const db = require("../db");
 
 // Get all classes
-router.get("/", async (req, res) => {
+router.get("/", (req, res) => {
     try {
-        const classes = await Class.find();
+        const classes = db.findAllClasses();
         res.json(classes);
     } catch (err) {
         res.status(500).json({ message: "Error fetching classes", error: err.message });
@@ -13,18 +13,19 @@ router.get("/", async (req, res) => {
 });
 
 // Create a new class
-router.post("/", async (req, res) => {
+router.post("/", (req, res) => {
     try {
         const { name, code, instructor } = req.body;
 
-        const newClass = new Class({
+        const newClass = db.createClass({
             name,
             code,
             instructor,
-            students: []
+            students: [],
+            createdAt: new Date()
         });
 
-        await newClass.save();
+        console.log("✅ Class created:", newClass.name);
         res.json({ message: "Class created successfully", classId: newClass._id });
     } catch (err) {
         res.status(500).json({ message: "Error creating class", error: err.message });
@@ -32,9 +33,9 @@ router.post("/", async (req, res) => {
 });
 
 // Get class by ID
-router.get("/:id", async (req, res) => {
+router.get("/:id", (req, res) => {
     try {
-        const classData = await Class.findById(req.params.id);
+        const classData = db.findClassById(parseInt(req.params.id));
         if (!classData) {
             return res.status(404).json({ message: "Class not found" });
         }
@@ -44,11 +45,26 @@ router.get("/:id", async (req, res) => {
     }
 });
 
-// Delete class
-router.delete("/:id", async (req, res) => {
+// Update class
+router.put("/:id", (req, res) => {
     try {
-        const result = await Class.findByIdAndDelete(req.params.id);
-        if (!result) {
+        const classData = db.findClassById(parseInt(req.params.id));
+        if (!classData) {
+            return res.status(404).json({ message: "Class not found" });
+        }
+        Object.assign(classData, req.body);
+        console.log("✅ Class updated:", classData.name);
+        res.json({ message: "Class updated", classData });
+    } catch (err) {
+        res.status(500).json({ message: "Error updating class", error: err.message });
+    }
+});
+
+// Delete class
+router.delete("/:id", (req, res) => {
+    try {
+        const deleted = db.deleteClass(parseInt(req.params.id));
+        if (!deleted) {
             return res.status(404).json({ message: "Class not found" });
         }
         res.json({ message: "Class deleted successfully" });

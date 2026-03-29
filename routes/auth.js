@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const User = require("../models/user");
+const db = require("../db");
 
 // Signup
 router.post("/signup", async (req, res) => {
@@ -12,19 +12,19 @@ router.post("/signup", async (req, res) => {
             return res.status(400).json({ message: "Name, email, and password are required" });
         }
 
-        const existingUser = await User.findOne({ email });
+        const existingUser = db.findUserByEmail(email);
         if (existingUser) {
             return res.status(400).json({ message: "Email already registered" });
         }
 
-        const user = new User({
+        const user = db.createUser({
             name,
             email,
             password, // In production, hash the password!
-            role: role || "student"
+            role: role || "teacher"
         });
 
-        await user.save();
+        console.log("✅ User created:", user.email);
         res.status(201).json({ message: "Account created successfully", userId: user._id });
     } catch (err) {
         console.error("Signup error:", err);
@@ -41,11 +41,12 @@ router.post("/login", async (req, res) => {
             return res.status(400).json({ message: "Email and password are required" });
         }
 
-        const user = await User.findOne({ email, password });
-        if (!user) {
+        const user = db.findUserByEmail(email);
+        if (!user || user.password !== password) {
             return res.status(401).json({ message: "Invalid email or password" });
         }
 
+        console.log("✅ User logged in:", user.email);
         res.json({ message: "Login successful", userId: user._id, role: user.role });
     } catch (err) {
         console.error("Login error:", err);
@@ -58,7 +59,7 @@ router.post("/forgot-password", async (req, res) => {
     try {
         const { email } = req.body;
 
-        const user = await User.findOne({ email });
+        const user = db.findUserByEmail(email);
         if (!user) {
             return res.status(404).json({ message: "Email not found" });
         }
@@ -81,14 +82,13 @@ router.post("/reset-password", async (req, res) => {
             return res.status(400).json({ message: "Email or token is required" });
         }
 
-        const user = await User.findOne({ email });
+        const user = db.findUserByEmail(email);
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
 
         // Update password
         user.password = newPassword || password;
-        await user.save();
 
         res.json({ message: "Password reset successfully" });
     } catch (err) {

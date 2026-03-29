@@ -39,6 +39,29 @@
             border: 1px solid #ccc;
             border-radius: 6px;
             font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input.error {
+            border-color: #f26b6b;
+            box-shadow: 0 0 0 2px rgba(242, 107, 107, 0.2);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
         }
 
         .row {
@@ -166,7 +189,11 @@
             const email = document.getElementById("forgotEmail").value;
 
             if (!email) {
-                alert("Please enter your email");
+                document.getElementById("forgotEmail").classList.add("error");
+                document.getElementById("forgotEmail").focus();
+                setTimeout(() => {
+                    document.getElementById("forgotEmail").classList.remove("error");
+                }, 2000);
                 return;
             }
 
@@ -205,12 +232,26 @@
             const confirmPassword = document.getElementById("confirmNewPassword").value;
 
             if (!email || !token || !newPassword || !confirmPassword) {
-                alert("Please fill all fields");
+                const fields = ["resetEmail", "accessToken", "newPassword", "confirmNewPassword"];
+                fields.forEach(id => {
+                    const element = document.getElementById(id);
+                    if (!element.value.trim()) {
+                        element.classList.add("error");
+                        setTimeout(() => element.classList.remove("error"), 2000);
+                    }
+                });
+                document.getElementById("resetEmail").focus();
                 return;
             }
 
             if (newPassword !== confirmPassword) {
-                alert("Passwords do not match!");
+                document.getElementById("newPassword").classList.add("error");
+                document.getElementById("confirmNewPassword").classList.add("error");
+                document.getElementById("confirmNewPassword").focus();
+                setTimeout(() => {
+                    document.getElementById("newPassword").classList.remove("error");
+                    document.getElementById("confirmNewPassword").classList.remove("error");
+                }, 2000);
                 return;
             }
 

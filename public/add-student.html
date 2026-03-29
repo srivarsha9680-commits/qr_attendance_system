@@ -60,35 +60,43 @@
         }
 
         .submit-btn {
-            background: #4CAF50;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
             color: white;
             padding: 12px 30px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
             font-weight: 500;
             flex: 1;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .submit-btn:hover {
-            background: #45a049;
+            background: linear-gradient(135deg, #45a049 0%, #4CAF50 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
         }
 
         .cancel-btn {
-            background: #888;
+            background: linear-gradient(135deg, #888 0%, #666 100%);
             color: white;
             padding: 12px 30px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
             font-weight: 500;
             flex: 1;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .cancel-btn:hover {
-            background: #666;
+            background: linear-gradient(135deg, #666 0%, #888 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
         }
 
         .back-link {
@@ -102,14 +110,35 @@
         .back-link:hover {
             text-decoration: underline;
         }
+
+        .back-btn {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #4b5563 0%, #6b7280 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
     </style>
 </head>
 
 <body>
 
     <div class="container">
-        <a href="students.html" class="back-link">← Back to Students</a>
+        <button class="back-btn" onclick="location.href='students.html'">← Back to Students</button>
         <h2>Add New Student</h2>
+        <div id="error-message" style="color: red; display: none; margin-bottom: 20px;"></div>
 
         <form id="addStudentForm">
             <div class="form-group">
@@ -145,15 +174,22 @@
         document.getElementById("addStudentForm").addEventListener("submit", async (e) => {
             e.preventDefault();
 
+            // Generate unique student ID
+            const studentId = "STU" + Date.now();
+
             const studentData = {
+                studentId: studentId,
                 name: document.getElementById("studentName").value,
                 email: document.getElementById("email").value,
-                phone: document.getElementById("phone").value,
-                rollNumber: document.getElementById("rollNumber").value
+                rollNumber: document.getElementById("rollNumber").value,
+                class: "Class-" + new Date().getFullYear(), // Default class name
+                section: "A" // Default section
             };
 
+            console.log("Sending student data:", studentData);
+
             try {
-                const response = await fetch("/student/create", {
+                const response = await fetch("/student", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(studentData)
@@ -169,14 +205,21 @@
                     console.log("Response is not JSON");
                 }
 
+                console.log("Response status:", response.status);
+                console.log("Response data:", data);
+
                 if (response.ok) {
-                    alert("✅ Student added successfully!");
                     window.location.href = "students.html";
                 } else {
-                    alert(data.message || "Error adding student");
+                    const errorMsg = document.getElementById("error-message");
+                    errorMsg.textContent = "❌ " + (data.message || `Error adding student (Status: ${response.status})`);
+                    errorMsg.style.display = "block";
                 }
             } catch (err) {
-                alert("Error: " + err.message);
+                console.error("Error:", err);
+                const errorMsg = document.getElementById("error-message");
+                errorMsg.textContent = "❌ Error: " + err.message;
+                errorMsg.style.display = "block";
             }
         });
     </script>

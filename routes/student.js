@@ -1,11 +1,11 @@
 const express = require("express");
 const router = express.Router();
-const Student = require("../models/student");
+const db = require("../db");
 
 // Get all students
-router.get("/", async (req, res) => {
+router.get("/", (req, res) => {
     try {
-        const students = await Student.find().populate("classId");
+        const students = db.findAllStudents();
         res.json(students);
     } catch (err) {
         res.status(500).json({ message: "Error fetching students", error: err.message });
@@ -13,9 +13,9 @@ router.get("/", async (req, res) => {
 });
 
 // Get students by class
-router.get("/class/:classId", async (req, res) => {
+router.get("/class/:className", (req, res) => {
     try {
-        const students = await Student.find({ classId: req.params.classId });
+        const students = db.findAllStudents().filter(s => s.class === req.params.className);
         res.json(students);
     } catch (err) {
         res.status(500).json({ message: "Error fetching students", error: err.message });
@@ -23,24 +23,25 @@ router.get("/class/:classId", async (req, res) => {
 });
 
 // Add student to class
-router.post("/", async (req, res) => {
+router.post("/", (req, res) => {
     try {
-        const { studentId, name, email, classId, rollNumber } = req.body;
+        const { studentId, name, email, class: className, rollNumber } = req.body;
 
-        const existingStudent = await Student.findOne({ studentId });
+        const existingStudent = db.findStudentByStudentId(studentId);
         if (existingStudent) {
             return res.status(400).json({ message: "Student ID already exists" });
         }
 
-        const student = new Student({
+        const student = db.createStudent({
             studentId,
             name,
             email,
-            classId,
-            rollNumber
+            class: className,
+            rollNumber,
+            createdAt: new Date()
         });
 
-        await student.save();
+        console.log("✅ Student added:", student.name);
         res.json({ message: "Student added successfully", student });
     } catch (err) {
         res.status(500).json({ message: "Error adding student", error: err.message });
@@ -48,9 +49,13 @@ router.post("/", async (req, res) => {
 });
 
 // Update student
-router.put("/:id", async (req, res) => {
+router.put("/:id", (req, res) => {
     try {
-        const student = await Student.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        const student = db.findStudentById(parseInt(req.params.id));
+        if (!student) {
+            return res.status(404).json({ message: "Student not found" });
+        }
+        Object.assign(student, req.body);
         res.json({ message: "Student updated", student });
     } catch (err) {
         res.status(500).json({ message: "Error updating student", error: err.message });
@@ -58,9 +63,12 @@ router.put("/:id", async (req, res) => {
 });
 
 // Delete student
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", (req, res) => {
     try {
-        await Student.findByIdAndDelete(req.params.id);
+        const deleted = db.deleteStudent(parseInt(req.params.id));
+        if (!deleted) {
+            return res.status(404).json({ message: "Student not found" });
+        }
         res.json({ message: "Student deleted successfully" });
     } catch (err) {
         res.status(500).json({ message: "Error deleting student", error: err.message });

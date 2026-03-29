@@ -201,7 +201,6 @@
                 if (response.ok) {
                     localStorage.setItem("userId", data.userId || "user");
                     localStorage.setItem("userRole", data.role || "teacher");
-                    alert("Login successful!");
                     window.location.href = "dashboard.html";
                 } else {
                     alert(data.message || "Login failed");

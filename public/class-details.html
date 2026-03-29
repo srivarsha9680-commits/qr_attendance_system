@@ -109,14 +109,35 @@
         .back-link:hover {
             text-decoration: underline;
         }
+
+        .back-btn {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(135deg, #4b5563 0%, #6b7280 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
     </style>
 </head>
 
 <body>
 
     <div class="container">
-        <a href="dashboard.html" class="back-link">← Back to Classes</a>
+        <button class="back-btn" onclick="location.href='dashboard.html'">← Back to Classes</button>
         <h2>Class Details</h2>
+        <div id="error-message" style="color: red; display: none; margin-bottom: 20px;"></div>
 
         <form id="classDetailsForm">
             <div class="form-group">
@@ -216,8 +237,8 @@
             };
 
             try {
-                const response = await fetch("/class/update", {
-                    method: "POST",
+                const response = await fetch(`/class/${classId}`, {
+                    method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(classData)
                 });
@@ -233,13 +254,16 @@
                 }
 
                 if (response.ok) {
-                    alert("✅ Class updated successfully!");
                     window.location.href = "dashboard.html";
                 } else {
-                    alert(data.message || "Error updating class");
+                    const errorMsg = document.getElementById("error-message");
+                    errorMsg.textContent = "❌ " + (data.message || "Error updating class");
+                    errorMsg.style.display = "block";
                 }
             } catch (err) {
-                alert("Error: " + err.message);
+                const errorMsg = document.getElementById("error-message");
+                errorMsg.textContent = "❌ Error: " + err.message;
+                errorMsg.style.display = "block";
             }
         });
     </script>

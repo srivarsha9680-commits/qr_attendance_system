@@ -1,10 +1,9 @@
 const express = require("express");
 const router = express.Router();
-const Attendance = require("../models/attendance");
-const Student = require("../models/student");
+const db = require("../db");
 
 // Save attendance (bulk)
-router.post("/save", async (req, res) => {
+router.post("/save", (req, res) => {
   try {
     const { userId, attendance, date } = req.body;
 
@@ -15,12 +14,11 @@ router.post("/save", async (req, res) => {
     const results = [];
     for (const [studentId, status] of Object.entries(attendance)) {
       try {
-        const attendanceRecord = new Attendance({
+        const record = db.createAttendance({
           studentId,
           status,
           date: new Date(date)
         });
-        await attendanceRecord.save();
         results.push({ studentId, status, success: true });
       } catch (error) {
         results.push({ studentId, status, success: false, error: error.message });
@@ -35,36 +33,29 @@ router.post("/save", async (req, res) => {
 });
 
 // Mark attendance by student ID
-router.post("/mark", async (req, res) => {
+router.post("/mark", (req, res) => {
   try {
-    const { studentId, classId, status } = req.body;
+    const { studentId, className, status } = req.body;
 
-    const student = await Student.findById(studentId);
+    const student = db.findStudentByStudentId(studentId);
     if (!student) {
       return res.status(404).json({ message: "Student not found" });
     }
 
     // Check if already marked today
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const existingAttendance = await Attendance.findOne({
-      studentId,
-      classId,
-      date: { $gte: today }
-    });
-
+    const existingAttendance = db.findAttendanceByStudentAndDate(studentId, new Date());
     if (existingAttendance) {
       return res.status(400).json({ message: "Attendance already marked for today" });
     }
 
-    const attendance = new Attendance({
+    const attendance = db.createAttendance({
       studentId,
-      classId,
+      className,
+      date: new Date(),
       status: status || "Present"
     });
 
-    await attendance.save();
+    console.log("✅ Attendance marked:", student.name);
     res.json({ message: "Attendance marked successfully", student: student.name, status: attendance.status });
   } catch (err) {
     res.status(500).json({ message: "Error marking attendance", error: err.message });
@@ -72,35 +63,63 @@ router.post("/mark", async (req, res) => {
 });
 
 // Get attendance by class and date
-router.get("/class/:classId", async (req, res) => {
+router.get("/class/:className", (req, res) => {
   try {
     const { date } = req.query;
 
-    let query = { classId: req.params.classId };
+    let records = db.findAllAttendance();
+    records = records.filter(r => r.className === req.params.className);
 
     if (date) {
-      const startDate = new Date(date);
-      startDate.setHours(0, 0, 0, 0);
-      const endDate = new Date(date);
-      endDate.setHours(23, 59, 59, 999);
-
-      query.date = { $gte: startDate, $lte: endDate };
+      const dateStr = new Date(date).toDateString();
+      records = records.filter(r => new Date(r.date).toDateString() === dateStr);
     }
 
-    const attendance = await Attendance.find(query).populate("studentId", "name studentId");
-    res.json(attendance);
+    // Populate student info
+    records = records.map(r => {
+      const student = db.findStudentByStudentId(r.studentId);
+      return {
+        ...r,
+        studentName: student ? student.name : "Unknown",
+        rollNumber: student ? student.rollNumber : ""
+      };
+    });
+
+    res.json(records);
+  } catch (err) {
+    res.status(500).json({ message: "Error fetching attendance", error: err.message });
+  }
+});
+
+// Get today's attendance
+router.get("/today", (req, res) => {
+  try {
+    const today = new Date().toDateString();
+    const records = db.findAllAttendance()
+      .filter(r => new Date(r.date).toDateString() === today)
+      .map(r => {
+        const student = db.findStudentByStudentId(r.studentId);
+        return {
+          ...r,
+          studentName: student ? student.name : "Unknown",
+          rollNumber: student ? student.rollNumber : ""
+        };
+      });
+
+    res.json(records);
   } catch (err) {
     res.status(500).json({ message: "Error fetching attendance", error: err.message });
   }
 });
 
 // Get student attendance history
-router.get("/student/:studentId", async (req, res) => {
+router.get("/student/:studentId", (req, res) => {
   try {
-    const attendance = await Attendance.find({ studentId: req.params.studentId })
-      .populate("classId", "name code")
-      .sort({ date: -1 });
-    res.json(attendance);
+    const records = db.findAllAttendance()
+      .filter(r => r.studentId === req.params.studentId)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    res.json(records);
   } catch (err) {
     res.status(500).json({ message: "Error fetching attendance", error: err.message });
   }

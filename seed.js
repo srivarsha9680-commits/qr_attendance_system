@@ -6,7 +6,7 @@ const Class = require('./models/class');
 const Student = require('./models/student');
 const Attendance = require('./models/attendance');
 
-const MONGODB_URL = 'mongodb://127.0.0.1:27017/qr_attendance';
+const MONGODB_URL = 'mongodb+srv://srivarsha9680_db_user:78RuAHp7oQ0Yvxtx@cluster0.lucwa7g.mongodb.net/qr_attendance';
 
 async function seedDatabase() {
     try {
